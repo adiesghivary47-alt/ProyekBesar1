@@ -14,12 +14,12 @@ import com.proyek.besar.data.DeviceMonitorRepository
 import java.util.Locale
 
 class DeviceHealthWorker(
-    appContext: Context,
+    private val appContext: Context,
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val repo = DeviceMonitorRepository(applicationContext)
+        val repo = DeviceMonitorRepository(appContext)
         val stats = repo.collectStats()
         repo.saveSnapshot(stats)
 
@@ -38,13 +38,13 @@ class DeviceHealthWorker(
     private fun sendAlert(message: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
-                applicationContext,
+                appContext,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
             if (!granted) return
         }
 
-        val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val manager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "device_alerts"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -55,7 +55,7 @@ class DeviceHealthWorker(
             manager.createNotificationChannel(channel)
         }
 
-        val notification = NotificationCompat.Builder(applicationContext, channelId)
+        val notification = NotificationCompat.Builder(appContext, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("Peringatan Performa Perangkat")
             .setContentText(message)
