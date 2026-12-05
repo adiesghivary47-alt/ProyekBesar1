@@ -1,25 +1,38 @@
 package com.proyek.besar
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.proyek.besar.databinding.ActivityMainBinding
 import com.proyek.besar.ui.DeviceMonitorViewModel
+import com.proyek.besar.worker.DeviceHealthWorker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var viewModel: DeviceMonitorViewModel
     private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
+
+    private val notifPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +44,9 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
+
+        requestNotificationPermissionIfNeeded()
+        scheduleBackgroundMonitor()
 
         viewModel = ViewModelProvider(this)[DeviceMonitorViewModel::class.java]
         binding.btnOptimasi.setOnClickListener { viewModel.optimizeMemory() }
@@ -50,7 +66,7 @@ class MainActivity : AppCompatActivity() {
                         binding.progressStorage.progress = s.storageUsagePercent
                         binding.txtStorageDetail.text = String.format(Locale.US, "Terpakai: %s / %s (%d%%)\nTersedia: %s",
                             formatGb(s.usedStorageBytes), formatGb(s.totalStorageBytes), s.storageUsagePercent, formatGb(s.availStorageBytes))
-                        binding.txtDeviceInfo.text = String.format(Locale.US, "Perangkat: %s\nSistem: %s\nCPU: %d Core",
+                        binding.txtDeviceInfo.text = String.format(Locale.US, "Perangkat: %s\nSistem: %s\nCPU: %d Core | Monitor Latar: Aktif",
                             s.deviceModel, s.androidVersion, s.cpuCores)
                     }
                 }
@@ -67,6 +83,23 @@ class MainActivity : AppCompatActivity() {
                 launch { while (true) { viewModel.refresh(); delay(2000L) } }
             }
         }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+            if (!granted) notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun scheduleBackgroundMonitor() {
+        val request = PeriodicWorkRequestBuilder<DeviceHealthWorker>(15, TimeUnit.MINUTES).build()
+        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
+            "device_health_monitor",
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
     }
 
     private fun formatGb(bytes: Long) = String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
