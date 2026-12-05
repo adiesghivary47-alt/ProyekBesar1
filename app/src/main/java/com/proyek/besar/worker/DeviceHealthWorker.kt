@@ -23,8 +23,9 @@ class DeviceHealthWorker(
         val stats = repo.collectStats()
         repo.saveSnapshot(stats)
 
-        val highRam = stats.ramUsagePercent >= 85
-        val highTemp = stats.batteryTempC >= 42.0f
+        val prefs = com.proyek.besar.data.AlertPreferences(appContext)
+        val highRam = stats.ramUsagePercent >= prefs.getRamThreshold()
+        val highTemp = stats.batteryTempC >= prefs.getTempThreshold().toFloat()
         if (highRam || highTemp) {
             val msg = buildString {
                 if (highRam) append("RAM tinggi (${stats.ramUsagePercent}%). ")

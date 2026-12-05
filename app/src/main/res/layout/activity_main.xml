@@ -33,6 +33,7 @@
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Info Perangkat" android:textSize="16sp" android:textStyle="bold" />
                 <TextView android:id="@+id/txtDeviceInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Memuat..." android:textSize="14sp" />
                 <com.google.android.material.button.MaterialButton android:id="@+id/btnTesNotif" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Tes Notifikasi Peringatan" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnBukaDiagnostik" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Pengaturan android:text="Tes Notifikasi Peringatan" />amp; Tes Perangkat" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardCornerRadius="16dp" app:cardElevation="2dp">

@@ -3,6 +3,7 @@ package com.proyek.besar
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -53,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnOptimasi.setOnClickListener { viewModel.optimizeMemory() }
         binding.btnSimpanSnapshot.setOnClickListener { viewModel.saveCurrentSnapshot() }
         binding.btnHapusRiwayat.setOnClickListener { viewModel.clearHistory() }
+        binding.btnBukaDiagnostik.setOnClickListener { startActivity(Intent(this, DiagnosticsActivity::class.java)) }
         binding.btnTesNotif.setOnClickListener {
             requestNotificationPermissionIfNeeded()
             val s = viewModel.stats.value
