@@ -45,6 +45,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        DeviceHealthWorker.ensureChannel(this)
         requestNotificationPermissionIfNeeded()
         scheduleBackgroundMonitor()
 
@@ -52,6 +53,15 @@ class MainActivity : AppCompatActivity() {
         binding.btnOptimasi.setOnClickListener { viewModel.optimizeMemory() }
         binding.btnSimpanSnapshot.setOnClickListener { viewModel.saveCurrentSnapshot() }
         binding.btnHapusRiwayat.setOnClickListener { viewModel.clearHistory() }
+        binding.btnTesNotif.setOnClickListener {
+            requestNotificationPermissionIfNeeded()
+            val s = viewModel.stats.value
+            DeviceHealthWorker.sendAlert(
+                this,
+                "Tes Peringatan Performa",
+                String.format(Locale.US, "RAM saat ini %d%% | Suhu %.1f°C", s.ramUsagePercent, s.batteryTempC)
+            )
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
