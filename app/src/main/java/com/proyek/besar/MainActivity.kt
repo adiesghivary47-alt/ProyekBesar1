@@ -85,6 +85,7 @@ class MainActivity : AppCompatActivity() {
                 launch { viewModel.optimizeMessage.collect { binding.txtStatusOptimasi.text = it } }
                 launch {
                     viewModel.recentSnapshots.collect { list ->
+                        binding.chartHistory.submitData(list)
                         binding.txtHistoryList.text = if (list.isEmpty()) "Belum ada data tersimpan."
                         else list.joinToString("\n") { item ->
                             String.format(Locale.US, "• %s — RAM %d%% (%d MB) | Suhu %.1f°C (%d%%)",
