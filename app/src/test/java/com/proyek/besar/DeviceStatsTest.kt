@@ -20,4 +20,11 @@ class DeviceStatsTest {
         assertEquals(0, stats.ramUsagePercent)
         assertEquals(0, stats.storageUsagePercent)
     }
+
+    @Test
+    fun `format tegangan baterai menangani milivolt dan volt`() {
+        assertEquals("3.85 V", DeviceStats(batteryVoltageMv = 3850).formattedVoltage)
+        assertEquals("4 V", DeviceStats(batteryVoltageMv = 4).formattedVoltage)
+        assertEquals("-", DeviceStats(batteryVoltageMv = 0).formattedVoltage)
+    }
 }

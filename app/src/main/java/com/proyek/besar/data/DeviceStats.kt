@@ -1,5 +1,7 @@
 package com.proyek.besar.data
 
+import java.util.Locale
+
 data class DeviceStats(
     val totalRamBytes: Long = 0L,
     val availRamBytes: Long = 0L,
@@ -20,4 +22,10 @@ data class DeviceStats(
     val usedStorageBytes: Long get() = (totalStorageBytes - availStorageBytes).coerceAtLeast(0L)
     val storageUsagePercent: Int
         get() = if (totalStorageBytes > 0) ((usedStorageBytes * 100) / totalStorageBytes).toInt() else 0
+    val formattedVoltage: String
+        get() = when {
+            batteryVoltageMv >= 1000 -> String.format(Locale.US, "%.2f V", batteryVoltageMv / 1000f)
+            batteryVoltageMv in 1..99 -> "$batteryVoltageMv V"
+            else -> "-"
+        }
 }
