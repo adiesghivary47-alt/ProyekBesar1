@@ -10,8 +10,23 @@ android {
         applicationId = "com.proyek.besar"
         minSdk = 24
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.7"
+        versionCode = 10
+        versionName = "1.8"
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
     }
     buildFeatures { viewBinding = true }
     compileOptions {
