@@ -8,11 +8,33 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import com.proyek.besar.data.local.AppDatabase
+import com.proyek.besar.data.local.PerformanceSnapshot
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.io.File
 
 class DeviceMonitorRepository(private val context: Context) {
+    private val dao = AppDatabase.getInstance(context).performanceDao()
+
+    fun observeRecentSnapshots(): Flow<List<PerformanceSnapshot>> = dao.observeRecent()
+
+    suspend fun saveSnapshot(stats: DeviceStats) = withContext(Dispatchers.IO) {
+        dao.insert(
+            PerformanceSnapshot(
+                timestampMs = System.currentTimeMillis(),
+                ramUsagePercent = stats.ramUsagePercent,
+                usedRamMb = stats.usedRamBytes / (1024 * 1024),
+                batteryTempC = stats.batteryTempC,
+                batteryPercent = stats.batteryPercent
+            )
+        )
+        dao.pruneOld()
+    }
+
+    suspend fun clearHistory() = withContext(Dispatchers.IO) { dao.clearAll() }
+
     suspend fun collectStats(): DeviceStats = withContext(Dispatchers.IO) {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memInfo = ActivityManager.MemoryInfo()

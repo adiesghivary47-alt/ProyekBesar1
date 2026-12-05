@@ -10,11 +10,14 @@ import com.proyek.besar.databinding.ActivityMainBinding
 import com.proyek.besar.ui.DeviceMonitorViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var viewModel: DeviceMonitorViewModel
+    private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,6 +26,8 @@ class MainActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this)[DeviceMonitorViewModel::class.java]
 
         binding.btnOptimasi.setOnClickListener { viewModel.optimizeMemory() }
+        binding.btnSimpanSnapshot.setOnClickListener { viewModel.saveCurrentSnapshot() }
+        binding.btnHapusRiwayat.setOnClickListener { viewModel.clearHistory() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -42,6 +47,15 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 launch { viewModel.optimizeMessage.collect { binding.txtStatusOptimasi.text = it } }
+                launch {
+                    viewModel.recentSnapshots.collect { list ->
+                        binding.txtHistoryList.text = if (list.isEmpty()) "Belum ada data tersimpan."
+                        else list.joinToString("\n") { item ->
+                            String.format(Locale.US, "• %s — RAM %d%% (%d MB) | Suhu %.1f°C (%d%%)",
+                                timeFmt.format(Date(item.timestampMs)), item.ramUsagePercent, item.usedRamMb, item.batteryTempC, item.batteryPercent)
+                        }
+                    }
+                }
                 launch { while (true) { viewModel.refresh(); delay(2000L) } }
             }
         }
