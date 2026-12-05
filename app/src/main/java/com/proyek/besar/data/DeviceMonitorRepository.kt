@@ -8,10 +8,12 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class DeviceMonitorRepository(private val context: Context) {
-    fun collectStats(): DeviceStats {
+    suspend fun collectStats(): DeviceStats = withContext(Dispatchers.IO) {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memInfo = ActivityManager.MemoryInfo()
         am.getMemoryInfo(memInfo)
@@ -27,7 +29,7 @@ class DeviceMonitorRepository(private val context: Context) {
         val status = bi?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
         val model = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
-        return DeviceStats(
+        DeviceStats(
             totalRamBytes = memInfo.totalMem, availRamBytes = memInfo.availMem, lowMemory = memInfo.lowMemory,
             totalStorageBytes = totalStorage, availStorageBytes = availStorage,
             batteryPercent = percent, batteryTempC = tempTenths / 10f, batteryVoltageMv = voltage, isCharging = charging,
@@ -36,11 +38,11 @@ class DeviceMonitorRepository(private val context: Context) {
         )
     }
 
-    fun clearAppCacheAndGc(): Long {
+    suspend fun clearAppCacheAndGc(): Long = withContext(Dispatchers.IO) {
         val before = collectStats().availRamBytes
         deleteChildren(context.cacheDir)
         System.gc()
-        return ((collectStats().availRamBytes - before) / (1024 * 1024)).coerceAtLeast(0L)
+        ((collectStats().availRamBytes - before) / (1024 * 1024)).coerceAtLeast(0L)
     }
 
     private fun deleteChildren(dir: File?) {
